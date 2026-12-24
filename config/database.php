@@ -60,8 +60,17 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    (string) env('DB_PORT', '3306') === '4000'
+                        ? (file_exists('/etc/ssl/certs/ca-bundle.crt')
+                            ? '/etc/ssl/certs/ca-bundle.crt'
+                            : (file_exists('/etc/ssl/certs/ca-certificates.crt')
+                                ? '/etc/ssl/certs/ca-certificates.crt'
+                                : null))
+                        : null
+                ),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
+            ], fn ($value) => ! is_null($value)) : [],
         ],
 
         'mariadb' => [
@@ -80,8 +89,17 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
+                    (string) env('DB_PORT', '3306') === '4000'
+                        ? (file_exists('/etc/ssl/certs/ca-bundle.crt')
+                            ? '/etc/ssl/certs/ca-bundle.crt'
+                            : (file_exists('/etc/ssl/certs/ca-certificates.crt')
+                                ? '/etc/ssl/certs/ca-certificates.crt'
+                                : null))
+                        : null
+                ),
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
+            ], fn ($value) => ! is_null($value)) : [],
         ],
 
         'pgsql' => [
