@@ -63,8 +63,17 @@ return [
                 $options = [];
                 $sslCa = env('MYSQL_ATTR_SSL_CA');
 
+                if ($sslCa && ! file_exists($sslCa)) {
+                    $sslCa = null;
+                }
+
                 if (! $sslCa && (string) env('DB_PORT', '3306') === '4000') {
-                    foreach (['/etc/ssl/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt'] as $caPath) {
+                    foreach ([
+                        '/etc/ssl/certs/ca-bundle.crt',
+                        '/etc/ssl/certs/ca-certificates.crt',
+                        '/etc/pki/tls/certs/ca-bundle.crt',
+                        '/etc/ssl/cert.pem',
+                    ] as $caPath) {
                         if (file_exists($caPath)) {
                             $sslCa = $caPath;
                             break;
@@ -104,8 +113,17 @@ return [
                 $options = [];
                 $sslCa = env('MYSQL_ATTR_SSL_CA');
 
+                if ($sslCa && ! file_exists($sslCa)) {
+                    $sslCa = null;
+                }
+
                 if (! $sslCa && (string) env('DB_PORT', '3306') === '4000') {
-                    foreach (['/etc/ssl/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt'] as $caPath) {
+                    foreach ([
+                        '/etc/ssl/certs/ca-bundle.crt',
+                        '/etc/ssl/certs/ca-certificates.crt',
+                        '/etc/pki/tls/certs/ca-bundle.crt',
+                        '/etc/ssl/cert.pem',
+                    ] as $caPath) {
                         if (file_exists($caPath)) {
                             $sslCa = $caPath;
                             break;
