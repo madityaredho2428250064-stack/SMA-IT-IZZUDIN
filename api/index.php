@@ -1,14 +1,21 @@
 <?php
 
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
 /**
- * Entry point untuk Vercel Serverless Function (vercel-php).
- * Memastikan direktori sementara di /tmp tersedia karena filesystem Vercel bersifat read-only.
+ * Siapkan direktori writable di /tmp karena filesystem Vercel Serverless bersifat read-only.
  */
+$tmpStoragePath = '/tmp/storage';
 $tmpDirs = [
-    '/tmp/storage/framework/views',
-    '/tmp/storage/framework/cache/data',
-    '/tmp/storage/framework/sessions',
-    '/tmp/storage/logs',
+    $tmpStoragePath.'/app/private',
+    $tmpStoragePath.'/app/public',
+    $tmpStoragePath.'/framework/cache/data',
+    $tmpStoragePath.'/framework/sessions',
+    $tmpStoragePath.'/framework/views',
+    $tmpStoragePath.'/logs',
 ];
 
 foreach ($tmpDirs as $dir) {
@@ -17,4 +24,11 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-require __DIR__ . '/../public/index.php';
+require __DIR__.'/../vendor/autoload.php';
+
+/** @var Application $app */
+$app = require_once __DIR__.'/../bootstrap/app.php';
+
+$app->useStoragePath($tmpStoragePath);
+
+$app->handleRequest(Request::capture());

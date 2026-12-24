@@ -59,7 +59,7 @@ class DisplayController extends Controller
             ->get();
 
         // 3. Catatan Prestasi Terbaru
-        $latestPrestasi = StudentPoint::with(['student', 'teacher', 'category'])
+        $latestPrestasi = StudentPoint::with(['student', 'teacher'])
             ->where('type', 'prestasi')
             ->latest('date')
             ->latest('id')
@@ -67,7 +67,7 @@ class DisplayController extends Controller
             ->get();
 
         // 4. Catatan Pelanggaran Terbaru
-        $latestPelanggaran = StudentPoint::with(['student', 'teacher', 'category'])
+        $latestPelanggaran = StudentPoint::with(['student', 'teacher'])
             ->where('type', 'pelanggaran')
             ->latest('date')
             ->latest('id')
@@ -107,12 +107,12 @@ class DisplayController extends Controller
         $student->loadSum('pelanggaranPoints as total_pelanggaran', 'points');
 
         $prestasiList = $student->prestasiPoints()
-            ->with(['teacher', 'category'])
+            ->with(['teacher'])
             ->latest('date')
             ->get();
 
         $pelanggaranList = $student->pelanggaranPoints()
-            ->with(['teacher', 'category'])
+            ->with(['teacher'])
             ->latest('date')
             ->get();
 

@@ -59,18 +59,30 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
-                    (string) env('DB_PORT', '3306') === '4000'
-                        ? (file_exists('/etc/ssl/certs/ca-bundle.crt')
-                            ? '/etc/ssl/certs/ca-bundle.crt'
-                            : (file_exists('/etc/ssl/certs/ca-certificates.crt')
-                                ? '/etc/ssl/certs/ca-certificates.crt'
-                                : null))
-                        : null
-                ),
-                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
-            ], fn ($value) => ! is_null($value)) : [],
+            'options' => extension_loaded('pdo_mysql') ? (function (): array {
+                $options = [];
+                $sslCa = env('MYSQL_ATTR_SSL_CA');
+
+                if (! $sslCa && (string) env('DB_PORT', '3306') === '4000') {
+                    foreach (['/etc/ssl/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt'] as $caPath) {
+                        if (file_exists($caPath)) {
+                            $sslCa = $caPath;
+                            break;
+                        }
+                    }
+                }
+
+                if ($sslCa) {
+                    $options[Mysql::ATTR_SSL_CA] = $sslCa;
+                }
+
+                $verifyCert = env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT');
+                if (! is_null($verifyCert) && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = filter_var($verifyCert, FILTER_VALIDATE_BOOLEAN);
+                }
+
+                return $options;
+            })() : [],
         ],
 
         'mariadb' => [
@@ -88,18 +100,30 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: (
-                    (string) env('DB_PORT', '3306') === '4000'
-                        ? (file_exists('/etc/ssl/certs/ca-bundle.crt')
-                            ? '/etc/ssl/certs/ca-bundle.crt'
-                            : (file_exists('/etc/ssl/certs/ca-certificates.crt')
-                                ? '/etc/ssl/certs/ca-certificates.crt'
-                                : null))
-                        : null
-                ),
-                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT'),
-            ], fn ($value) => ! is_null($value)) : [],
+            'options' => extension_loaded('pdo_mysql') ? (function (): array {
+                $options = [];
+                $sslCa = env('MYSQL_ATTR_SSL_CA');
+
+                if (! $sslCa && (string) env('DB_PORT', '3306') === '4000') {
+                    foreach (['/etc/ssl/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt'] as $caPath) {
+                        if (file_exists($caPath)) {
+                            $sslCa = $caPath;
+                            break;
+                        }
+                    }
+                }
+
+                if ($sslCa) {
+                    $options[Mysql::ATTR_SSL_CA] = $sslCa;
+                }
+
+                $verifyCert = env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT');
+                if (! is_null($verifyCert) && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = filter_var($verifyCert, FILTER_VALIDATE_BOOLEAN);
+                }
+
+                return $options;
+            })() : [],
         ],
 
         'pgsql' => [
